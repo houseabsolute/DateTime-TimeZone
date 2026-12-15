@@ -96,7 +96,7 @@ sub _FindMatchingZoneinfoFile {
     # overhead of telling File::Find::find() to follow symbolic links, we just
     # resolve it here.
     my $zone_info_dir = $ZoneinfoDir;
-    $zone_info_dir = readlink $zone_info_dir while -l $zone_info_dir;
+    $zone_info_dir = Cwd::abs_path($zone_info_dir) if -l $zone_info_dir;
 
     return unless -d $zone_info_dir;
 

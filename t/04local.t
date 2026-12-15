@@ -255,7 +255,7 @@ SKIP:
 
 SKIP:
     {
-        skip 'These tests require a file system that supports symlinks', 2
+        skip 'These tests require a file system that supports symlinks', 4
             unless $CanSymlink;
 
         my $zoneinfo_dir = catdir( $etc_dir, qw( share zoneinfo ) );
@@ -281,6 +281,28 @@ SKIP:
         is(
             $tz->name(), 'America/Chicago',
             '/etc/localtime should link to America/Chicago'
+        );
+
+        # A copied localtime file must also work when the zoneinfo directory
+        # is a relative symlink, resolved from its parent rather than cwd.
+        my $tzdata_dir = catdir( $etc_dir, qw( share tzdata ) );
+        rename $zoneinfo_dir, $tzdata_dir or die $!;
+        symlink 'tzdata' => $zoneinfo_dir or die $!;
+        unlink catfile( $etc_dir, 'localtime' ) or die $!;
+
+        require File::Copy;
+        File::Copy::copy( $tz_file, catfile( $etc_dir, 'localtime' ) )
+            or die $!;
+
+        my $copied_tz;
+        is(
+            exception { $copied_tz = DateTime::TimeZone::Local->TimeZone() },
+            undef,
+            'copied localtime with a relative zoneinfo directory symlink should not die'
+        );
+        is(
+            $copied_tz && $copied_tz->name(), 'America/Chicago',
+            'relative zoneinfo directory symlink resolves the copied localtime'
         );
     }
 
