@@ -1,5 +1,7 @@
 {{$NEXT}}
 
+2.73    2026-12-26
+
 - Fixed the handling of relative symlinks inside a zoneinfo directory. These links were interpreted
   as relative to the current directory of the process, rather than relative to the zoneinfo
   directory. Fixed by @curved-thought. GH #64.
