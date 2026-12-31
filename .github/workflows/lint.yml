@@ -6,6 +6,6 @@ on:
 
 jobs:
   lint:
-    uses: houseabsolute/workflow-perl-dzil-ci/.github/workflows/lint.yml@v0
+    uses: houseabsolute/workflow-perl-dzil-ci/.github/workflows/lint.yml@tooling-improvements
     with:
       ref: v0
